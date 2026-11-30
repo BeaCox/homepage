@@ -1,48 +1,42 @@
 ---
-import { getImage } from 'astro:assets';
 import '../styles/global.css';
-import avatar from '../assets/avatar.png';
+import spectralRegular from '../assets/fonts/spectral-latin-400-normal.woff2?url';
+import spectralSemibold from '../assets/fonts/spectral-latin-600-normal.woff2?url';
 import wenkaiHomepage from '../assets/fonts/wenkai-homepage.woff2?url';
-import { profile } from '../i18n/locales';
+import { profile, type Lang } from '../i18n/locales';
+import { useTranslations } from '../i18n/utils';
 
 interface Props {
   title: string;
   description: string;
-  lang: string;
+  lang: Lang;
+  profileImage?: string;
 }
 
-const { title, description, lang } = Astro.props;
-const isEnglish = lang.startsWith('en');
+const { title, description, lang, profileImage } = Astro.props;
+const t = useTranslations(lang);
+const isEnglish = lang === 'en';
 const site = Astro.site ?? new URL(profile.url);
 const canonicalUrl = new URL(isEnglish ? '/en/' : '/', site);
 const chineseUrl = new URL('/', site);
 const englishUrl = new URL('/en/', site);
 const socialImageUrl = new URL('/og-image.png', site);
-const optimizedProfileImage = await getImage({
-  src: avatar,
-  width: 233,
-  height: 233,
-  format: 'webp',
-});
-const profileImageUrl = new URL(optimizedProfileImage.src, site);
 const ogLocale = isEnglish ? 'en_US' : 'zh_CN';
 const alternateOgLocale = isEnglish ? 'zh_CN' : 'en_US';
+const rss = profile.links.find((link) => link.icon === 'rss')!;
 
-const structuredData = {
+const structuredData = profileImage && {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.handle,
-  alternateName: profile.handle,
   url: canonicalUrl.href,
-  image: profileImageUrl.href,
+  image: new URL(profileImage, site).href,
   description,
-  jobTitle: isEnglish
-    ? "Master's Candidate in Cyberspace Security"
-    : '网络空间安全硕士研究生',
+  jobTitle: t('hero.role'),
   affiliation: {
     '@type': 'CollegeOrUniversity',
-    name: isEnglish ? 'Shanghai Jiao Tong University' : '上海交通大学',
-    sameAs: 'https://www.sjtu.edu.cn/',
+    name: t('hero.affiliation'),
+    sameAs: profile.affiliationUrl,
   },
   knowsAbout: [
     'Software Security',
@@ -54,67 +48,60 @@ const structuredData = {
     .filter((link) => ['blog', 'github', 'discord'].includes(link.icon))
     .map((link) => link.url),
 };
-const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+const structuredDataJson = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html id="top" lang={lang}>
+<html id="top" lang={isEnglish ? 'en' : 'zh-CN'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={profileImage ? 'index, follow, max-image-preview:large' : 'noindex'} />
     <meta name="author" content={profile.handle} />
     <meta name="theme-color" content="#faf9f5" id="theme-color" />
 
-    <link rel="preload" href="/fonts/spectral-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-    {!isEnglish && <link rel="preload" href={wenkaiHomepage} as="font" type="font/woff2" crossorigin="anonymous" />}
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="zh-CN" href={chineseUrl} />
-    <link rel="alternate" hreflang="en" href={englishUrl} />
-    <link rel="alternate" hreflang="x-default" href={chineseUrl} />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${profile.handle} Blog RSS`}
-      href="https://blog.beacox.space/posts/index.xml"
-    />
+    {profileImage && <>
+      <link rel="preload" href={spectralRegular} as="font" type="font/woff2" crossorigin="anonymous" />
+      <link rel="preload" href={spectralSemibold} as="font" type="font/woff2" crossorigin="anonymous" />
+      {!isEnglish && <link rel="preload" href={wenkaiHomepage} as="font" type="font/woff2" crossorigin="anonymous" />}
+      <link rel="canonical" href={canonicalUrl} />
+      <link rel="alternate" hreflang="zh-CN" href={chineseUrl} />
+      <link rel="alternate" hreflang="en" href={englishUrl} />
+      <link rel="alternate" hreflang="x-default" href={chineseUrl} />
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${profile.handle} Blog RSS`}
+        href={rss.url}
+      />
 
-    <meta property="og:type" content="profile" />
-    <meta property="profile:username" content={profile.handle} />
-    <meta property="og:site_name" content={profile.handle} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content={ogLocale} />
-    <meta property="og:locale:alternate" content={alternateOgLocale} />
-    <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:secure_url" content={socialImageUrl} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content={isEnglish
-        ? 'BeaCox, software security and AI for security'
-        : 'BeaCox，软件安全与 AI for Security'}
-    />
+      <meta property="og:type" content="profile" />
+      <meta property="profile:username" content={profile.handle} />
+      <meta property="og:site_name" content={profile.handle} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:locale" content={ogLocale} />
+      <meta property="og:locale:alternate" content={alternateOgLocale} />
+      <meta property="og:image" content={socialImageUrl} />
+      <meta property="og:image:secure_url" content={socialImageUrl} />
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={t('site.socialImageAlt')} />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImageUrl} />
-    <meta
-      name="twitter:image:alt"
-      content={isEnglish
-        ? 'BeaCox, software security and AI for security'
-        : 'BeaCox，软件安全与 AI for Security'}
-    />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={socialImageUrl} />
+      <meta name="twitter:image:alt" content={t('site.socialImageAlt')} />
+      <script type="application/ld+json" set:html={structuredDataJson} />
+    </>}
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <script type="application/ld+json" set:html={structuredDataJson} />
     <script is:inline>
       (function() {
         var t;

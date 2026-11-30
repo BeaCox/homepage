@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection, z } from 'astro:content';
 
 const repoSchema = z.object({
+  visibility: z.literal('public'),
   stargazers_count: z.number().int().nonnegative(),
   language: z.string().nullable(),
   topics: z.array(z.string()),
@@ -13,9 +14,17 @@ export const GET: APIRoute = async () => {
     .filter(({ data }) => data.kind === 'projects' && !data.draft)
     .flatMap(({ data }) => (data.projects ?? []).map(({ repo }) => repo)));
 
+  const headers = new Headers({
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'BeaCox-homepage',
+    'X-GitHub-Api-Version': '2026-03-10',
+  });
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
   const results = await Promise.allSettled([...repos].map(async (repo) => {
     const response = await fetch(`https://api.github.com/repos/${repo}`, {
-      headers: { Accept: 'application/vnd.github+json' },
+      headers,
       signal: AbortSignal.timeout(4000),
     });
     if (!response.ok) throw new Error(`${repo}: HTTP ${response.status}`);

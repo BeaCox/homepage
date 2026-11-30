@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 const projectItemSchema = z.object({
   repo: z.string(),
   logo: z.string().optional(),
+  logoStyle: z.enum(['framed', 'padded']).optional(),
   description: z.string(),
   language: z.string().optional(),
   stars: z.number().optional(),

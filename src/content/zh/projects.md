@@ -6,6 +6,7 @@ kind: projects
 projects:
   - repo: BeaCox/CleanerX
     logo: cleanerx.png
+    logoStyle: padded
     description: 一款纯本地运行的桌面应用，用于检查并安全清理 Codex、Claude Code、OpenCode 和 pi 的存储数据。
     language: Rust
     topics:
@@ -24,6 +25,7 @@ projects:
       - gdbserver
   - repo: BeaCox/PastePilot
     logo: pastepilot.png
+    logoStyle: framed
     description: 轻量级 macOS 开发者剪贴板工具，自动识别复制内容并智能推荐操作，无需插件且数据完全本地化。
     language: Swift
     topics:

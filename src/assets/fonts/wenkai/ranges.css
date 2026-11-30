@@ -1,3 +1,12 @@
+/* Prefer the small homepage subset before requesting additional WenKai ranges. */
+@font-face {
+  font-family: 'WenKai Homepage';
+  src: url('../wenkai-homepage.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+00B7, U+00E9, U+2013-2014, U+201C-201D, U+3001-3002, U+4E00-9FFF, U+FF08-FF09, U+FF0C, U+FF1A;
+}
+
 /* LXGW WenKai Lite Regular 1.530, split by Unicode range for on-demand loading. */
 @font-face {
   font-family: 'WenKai Extended';

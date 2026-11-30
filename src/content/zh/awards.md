@@ -15,7 +15,7 @@ kind: timeline
 
 ### 2024.04
 
-[SJTU CTF 2024](https://play.0ops.sjtu.cn) · **第六名**
+[SJTU CTF 2024](https://play.0ops.sjtu.cn) · **第 6 名**
 
 ### 2024.03
 

@@ -6,6 +6,7 @@ kind: projects
 projects:
   - repo: BeaCox/CleanerX
     logo: cleanerx.png
+    logoStyle: padded
     description: A local-only desktop app to inspect and safely clean storage created by Codex, Claude Code, OpenCode, and pi.
     language: Rust
     topics:
@@ -24,6 +25,7 @@ projects:
       - gdbserver
   - repo: BeaCox/PastePilot
     logo: pastepilot.png
+    logoStyle: framed
     description: A lightweight macOS clipboard manager for developers that detects copied content and suggests local actions with zero plugins.
     language: Swift
     topics:

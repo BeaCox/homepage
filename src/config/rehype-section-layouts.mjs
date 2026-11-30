@@ -1,68 +1,81 @@
 const disclosureId = /^(?:CVE-\d{4}-\d{4,}|GHSA-(?:[a-z0-9]{4}-){2}[a-z0-9]{4})$/i;
 
+function collectDisclosureIds(node, ids, groupIds) {
+  if (node.type === 'element' && node.tagName === 'a') {
+    const label = node.children[0]?.value?.trim();
+    if (node.children.length === 1 && label && disclosureId.test(label)) {
+      const classes = new Set(node.properties.className ?? []);
+      classes.add('disclosure-badge');
+      node.properties.className = [...classes];
+      const id = label.toUpperCase();
+      ids.add(id);
+      groupIds?.add(id);
+    }
+  }
+  node.children?.forEach((child) => collectDisclosureIds(child, ids, groupIds));
+}
+
 export const rehypeSectionLayouts = () => (tree, file) => {
   const frontmatter = file.data.astro?.frontmatter;
   const kind = frontmatter?.kind;
   if (kind !== 'timeline' && kind !== 'cves') return;
 
+  const isCves = kind === 'cves';
+  const groupTag = isCves ? 'h3' : 'h2';
+  const entryTag = isCves ? 'h4' : 'h3';
   const rows = [];
-  let body = null;
-  let currentGroupHeading = null;
+  const ids = new Set();
   const groups = [];
+  let body = null;
+  let group = null;
 
   for (const node of tree.children) {
-    if (node.type === 'element' && node.tagName === 'h2') {
+    if (node.type === 'element' && node.tagName === groupTag) {
       body = null;
-      node.properties = {
-        ...node.properties,
-        className: [...(node.properties?.className ?? []), `${kind}-group-heading`],
-      };
-      currentGroupHeading = node;
-      groups.push({ heading: node, nodes: [] });
-      rows.push(node);
-    } else if (node.type === 'element' && node.tagName === 'h3') {
+      if (isCves) {
+        const headingRow = {
+          type: 'element',
+          tagName: 'div',
+          properties: { className: ['cves-group-heading'] },
+          children: [node],
+        };
+        group = { headingRow, ids: new Set() };
+        groups.push(group);
+        rows.push(headingRow);
+      } else {
+        node.properties = {
+          ...node.properties,
+          className: [...(node.properties?.className ?? []), 'timeline-group-heading'],
+        };
+        rows.push(node);
+      }
+    } else if (node.type === 'element' && node.tagName === entryTag) {
       body = {
         type: 'element',
         tagName: 'div',
         properties: { className: [`${kind}-body`] },
         children: [],
       };
-      const entry = {
+      rows.push({
         type: 'element',
         tagName: 'div',
         properties: { className: [`${kind}-entry`] },
         children: [node, body],
-      };
-      rows.push(entry);
-      if (currentGroupHeading) groups.at(-1).nodes.push(entry);
+      });
     } else {
       (body?.children ?? rows).push(node);
-      if (currentGroupHeading && !body) groups.at(-1).nodes.push(node);
     }
+
+    if (isCves) collectDisclosureIds(node, ids, group?.ids);
   }
   tree.children = rows;
 
-  if (kind === 'cves') {
-    const collectIds = (node, targetSet) => {
-      if (node.type === 'element' && node.tagName === 'a') {
-        const label = node.children[0]?.value?.trim();
-        if (node.children.length === 1 && label && disclosureId.test(label)) {
-          node.properties.className = [...(node.properties.className ?? []), 'disclosure-badge'];
-          targetSet.add(label.toUpperCase());
-        }
-      }
-      node.children?.forEach((child) => collectIds(child, targetSet));
-    };
-
-    const ids = new Set();
-    collectIds(tree, ids);
+  if (isCves) {
     frontmatter.disclosureCount = ids.size;
 
-    for (const group of groups) {
-      const groupIds = new Set();
-      group.nodes.forEach((n) => collectIds(n, groupIds));
+    for (const { headingRow, ids: groupIds } of groups) {
       if (groupIds.size > 0) {
-        group.heading.children.push({
+        headingRow.children.push({
           type: 'element',
           tagName: 'span',
           properties: { className: ['cves-group-count'] },

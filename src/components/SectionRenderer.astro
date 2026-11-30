@@ -1,16 +1,18 @@
 ---
 import type { PageSection } from '../config/sections';
+import type { Lang } from '../i18n/locales';
 import ProjectCards from './ProjectCards.astro';
 
 interface Props {
   section: PageSection;
+  lang: Lang;
 }
 
-const { section } = Astro.props;
+const { section, lang } = Astro.props;
 const Content = section.Content;
 ---
 
-<section id={section.id} class:list={['chapter', `chapter--${section.kind}`]} data-section>
+<section id={section.id} class:list={['chapter', `chapter--${section.kind}`]}>
   <header class="chapter-heading">
     <h2>
       {section.title}
@@ -23,7 +25,7 @@ const Content = section.Content;
     )}
   </header>
   {section.kind === 'projects' && section.projects ? (
-    <ProjectCards projects={section.projects} />
+    <ProjectCards projects={section.projects} lang={lang} />
   ) : (
     <div class:list={['markdown-content', `markdown-content--${section.kind}`]}>
       <Content />

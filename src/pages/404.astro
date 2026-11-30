@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../i18n/locales';
+import { useTranslations } from '../i18n/utils';
+
+const zh = useTranslations('zh');
+const en = useTranslations('en');
+---
+
+<Layout lang="zh" title={`404 · ${profile.handle}`} description={`${zh('error.notFound')} · ${en('error.notFound')}`}>
+  <main class="container not-found">
+    <h1>404 · {zh('error.notFound')}</h1>
+    <p lang="en">{en('error.notFound')}</p>
+    <div class="hero-actions">
+      <a class="action primary" href="/">{zh('error.home')}</a>
+      <a class="action" href="/en/" lang="en" hreflang="en">{en('error.home')}</a>
+    </div>
+  </main>
+</Layout>

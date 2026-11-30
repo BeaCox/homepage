@@ -7,6 +7,7 @@ export type SectionKind = 'about' | 'prose' | 'timeline' | 'cves' | 'projects';
 export interface ProjectItem {
   repo: string;
   logo?: string;
+  logoStyle?: 'framed' | 'padded';
   description: string;
   language?: string;
   stars?: number;
@@ -23,7 +24,6 @@ export interface PageSection {
   title: string;
   shortTitle?: string;
   order: number;
-  index: string;
   kind: SectionKind;
   Content: AstroComponentFactory;
   disclosureCount?: number;
@@ -53,10 +53,5 @@ export async function getPageSections(lang: Lang): Promise<PageSection[]> {
     };
   }));
 
-  return sections
-    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
-    .map((section, position) => ({
-      ...section,
-      index: String(position + 1).padStart(2, '0'),
-    }));
+  return sections.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }

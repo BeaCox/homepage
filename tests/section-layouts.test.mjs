@@ -31,7 +31,7 @@ test('timeline groups all blocks between dates', () => {
 test('disclosure badges count unique CVE and GHSA labels', () => {
   const links = ['CVE-2024-7357', 'cve-2024-7357', 'GHSA-abcd-1234-efgh', 'Vendor website'].map(link);
   const { frontmatter } = renderSection('cves', [
-    element('h3'),
+    element('h4'),
     element('ul', links.map((anchor) => element('li', [anchor]))),
   ]);
 
@@ -42,21 +42,25 @@ test('disclosure badges count unique CVE and GHSA labels', () => {
 });
 
 test('cves group headings break entries and count per group', () => {
-  const ossHeading = element('h2', [{ type: 'text', value: 'Open-Source' }]);
-  const iotHeading = element('h2', [{ type: 'text', value: 'IoT' }]);
+  const ossHeading = element('h3', [{ type: 'text', value: 'Open-Source' }]);
+  const iotHeading = element('h3', [{ type: 'text', value: 'IoT' }]);
+  const projectHeading = element('h4', [{ type: 'text', value: 'Project' }]);
+  const badge = link('CVE-2026-1000');
   const { tree, frontmatter } = renderSection('cves', [
     ossHeading,
-    element('h3', [{ type: 'text', value: 'ProjA' }]),
-    element('ul', [element('li', [link('CVE-2026-1000')])]),
+    projectHeading,
+    element('ul', [element('li', [badge])]),
     iotHeading,
-    element('h3', [{ type: 'text', value: 'VendorB' }]),
-    element('ul', [element('li', [link('CVE-2024-2000')]), element('li', [link('CVE-2024-2001')])]),
+    element('h4', [{ type: 'text', value: 'Vendor' }]),
+    element('ul', [element('li', [link('CVE-2026-1000')]), element('li', [link('CVE-2024-2001')])]),
   ]);
 
-  assert.equal(frontmatter.disclosureCount, 3);
+  assert.equal(frontmatter.disclosureCount, 2);
   assert.equal(tree.children.length, 4);
-  assert.equal(tree.children[0], ossHeading);
-  assert.equal(tree.children[2], iotHeading);
-  assert.equal(ossHeading.children.at(-1).children[0].value, '1');
-  assert.equal(iotHeading.children.at(-1).children[0].value, '2');
+  assert.equal(tree.children[0].children[0], ossHeading);
+  assert.equal(tree.children[1].children[0], projectHeading);
+  assert.equal(tree.children[2].children[0], iotHeading);
+  assert.equal(tree.children[0].children[1].children[0].value, '1');
+  assert.equal(tree.children[2].children[1].children[0].value, '2');
+  assert.deepEqual(badge.properties.className, ['disclosure-badge']);
 });

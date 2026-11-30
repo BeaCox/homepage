@@ -9,10 +9,10 @@ kind: timeline
 
 **Agent Development Intern** · [Feysh Technology](https://feysh.cn/en)
 
-Developed reverse-engineering agents for binary semantic recovery and built large-scale datasets for evaluating model and agent reverse-engineering capabilities.
+Developing reverse-engineering agents for binary semantic recovery and building large-scale datasets for evaluating model and agent reverse-engineering capabilities.
 
 ### 2025.06–2025.09
 
-**Security Researcher Intern** · [CETC](https://www.cetc.com.cn/)
+**Security Research Intern** · [CETC](https://www.cetc.com.cn/)
 
 Contributed to the development of automated vulnerability discovery systems and model-driven fuzzing systems.

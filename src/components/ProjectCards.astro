@@ -1,13 +1,18 @@
 ---
-import { Image, type ImageMetadata } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import { formatStars, langColors } from '../config/project-meta';
 import type { ProjectItem } from '../config/sections';
+import type { Lang } from '../i18n/locales';
+import { useTranslations } from '../i18n/utils';
 
 interface Props {
   projects: ProjectItem[];
+  lang: Lang;
 }
 
-const { projects } = Astro.props;
+const { projects, lang } = Astro.props;
+const t = useTranslations(lang);
 const projectLogos = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/projects/*.{avif,gif,jpeg,jpg,png,svg,webp}',
   { eager: true },
@@ -35,8 +40,7 @@ const getProjectLogo = (logo?: string) => logo
           <Image
             class:list={[
               'project-logo',
-              p.logo === 'pastepilot.png' && 'project-logo--framed',
-              p.logo === 'cleanerx.png' && 'project-logo--padded',
+              p.logoStyle && `project-logo--${p.logoStyle}`,
             ]}
             src={logo}
             alt=""
@@ -59,7 +63,10 @@ const getProjectLogo = (logo?: string) => logo
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z" />
             </svg>
-            <span data-stars>{formatStars(p.stars)}</span>
+            <span data-stars aria-hidden="true">{formatStars(p.stars)}</span>
+            <span class="sr-only" data-stars-text data-label={t('project.stars')}>
+              {p.stars === undefined ? t('project.starsUnavailable') : `${t('project.stars')} ${p.stars}`}
+            </span>
           </span>
           <span class="project-lang" hidden={!p.language}>
             <span
@@ -100,6 +107,8 @@ const getProjectLogo = (logo?: string) => logo
         if (!data) continue;
 
         card.querySelector('[data-stars]')!.textContent = formatStars(data.stars);
+        const starsText = card.querySelector<HTMLElement>('[data-stars-text]')!;
+        starsText.textContent = `${starsText.dataset.label} ${data.stars}`;
         const language = card.querySelector<HTMLElement>('.project-lang')!;
         language.hidden = !data.language;
         if (data.language) {
