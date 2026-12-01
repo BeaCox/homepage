@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { formatStars, langColors } from '../config/project-meta';
+import { formatStars } from '../config/project-meta';
 import type { ProjectItem } from '../config/sections';
 import type { Lang } from '../i18n/locales';
 import { useTranslations } from '../i18n/utils';
@@ -26,64 +26,79 @@ const getProjectLogo = (logo?: string) => logo
 <div class="project-grid">
   {projects.map((p, index) => {
     const logo = getProjectLogo(p.logo);
+    const logoClasses = ['project-logo', p.logoStyle && `project-logo--${p.logoStyle}`];
+    const loading = index < 3 ? 'eager' : 'lazy';
 
     return (
-    <a
-      class="project-card"
-      href={`https://github.com/${p.repo}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-repo={p.repo}
-    >
-      <div class="project-art">
-        {logo && (
-          <Image
-            class:list={[
-              'project-logo',
-              p.logoStyle && `project-logo--${p.logoStyle}`,
-            ]}
-            src={logo}
-            alt=""
-            width="160"
-            height="160"
-            loading={index < 3 ? 'eager' : 'lazy'}
-            fetchpriority="low"
-            format="webp"
-          />
-        )}
-        <svg class="project-arrow" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 17L17 7M17 7H8M17 7v9" />
-        </svg>
-      </div>
-      <div class="project-body">
-        <h3 class="project-name">{p.repo.split('/')[1]}</h3>
-        <p class="project-desc">{p.description}</p>
-        <div class="project-meta">
-          <span class="project-stars">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z" />
-            </svg>
-            <span data-stars aria-hidden="true">{formatStars(p.stars)}</span>
-            <span class="sr-only" data-stars-text data-label={t('project.stars')}>
-              {p.stars === undefined ? t('project.starsUnavailable') : `${t('project.stars')} ${p.stars}`}
+      <article class="project-card" data-repo={p.repo}>
+        <div class="project-art">
+          {logo && (
+            logo.format === 'svg' ? (
+              <img
+                class:list={logoClasses}
+                src={logo.src}
+                alt=""
+                width="160"
+                height="160"
+                loading={loading}
+                fetchpriority="low"
+                decoding="async"
+              />
+            ) : (
+              <Image
+                class:list={logoClasses}
+                src={logo}
+                alt=""
+                width="160"
+                height="160"
+                loading={loading}
+                fetchpriority="low"
+                format="webp"
+              />
+            )
+          )}
+          <svg class="project-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 17L17 7M17 7H8M17 7v9" />
+          </svg>
+        </div>
+        <div class="project-body">
+          <h3 class="project-name">
+            <a
+              class="project-link"
+              href={`https://github.com/${p.repo}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {p.repo.split('/')[1]}
+            </a>
+          </h3>
+          <p class="project-desc">{p.description}</p>
+          <div class="project-meta">
+            <span class="project-stars">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z" />
+              </svg>
+              <span data-stars aria-hidden="true">{formatStars(p.stars)}</span>
+              <span class="sr-only" data-stars-text data-label={t('project.stars')}>
+                {p.stars === undefined ? t('project.starsUnavailable') : `${t('project.stars')} ${p.stars}`}
+              </span>
             </span>
-          </span>
-          <span class="project-lang" hidden={!p.language}>
-            <span
-              class="project-lang-dot"
-              data-lang-dot
-              style={`background:${langColors[p.language ?? ''] || '#888'}`}
-            />
-            <span data-lang-name>{p.language}</span>
-          </span>
+            <span class="project-lang" hidden={!p.language}>
+              <span
+                class="project-lang-dot"
+                data-lang-dot
+                data-lang={p.language}
+              />
+              <span data-lang-name>{p.language}</span>
+            </span>
+          </div>
+          <div class="project-topics" data-topics hidden={!p.topics.length}>
+            {p.topics.slice(0, 4).map((t) => (
+              <span class="project-topic">{t}</span>
+            ))}
+          </div>
         </div>
-        <div class="project-topics" data-topics hidden={!p.topics.length}>
-          {p.topics.slice(0, 4).map((t) => (
-            <span class="project-topic">{t}</span>
-          ))}
-        </div>
-      </div>
-    </a>
+      </article>
     );
   })}
 </div>
@@ -99,7 +114,10 @@ const getProjectLogo = (logo?: string) => logo
 
   async function refreshCards() {
     try {
-      const response = await fetch('/api/projects.json', { signal: AbortSignal.timeout(6500) });
+      const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(6500)
+        : undefined;
+      const response = await fetch('/api/projects.json', { signal });
       if (!response.ok) return;
       const metadata: Record<string, Metadata> = await response.json();
       for (const card of document.querySelectorAll<HTMLElement>('.project-card[data-repo]')) {
@@ -113,7 +131,13 @@ const getProjectLogo = (logo?: string) => logo
         language.hidden = !data.language;
         if (data.language) {
           language.querySelector('[data-lang-name]')!.textContent = data.language;
-          language.querySelector<HTMLElement>('[data-lang-dot]')!.style.background = langColors[data.language] ?? '#888';
+          const dot = language.querySelector<HTMLElement>('[data-lang-dot]')!;
+          dot.dataset.lang = data.language;
+          if (data.language in langColors) {
+            dot.style.removeProperty('--lang-color');
+          } else {
+            dot.style.setProperty('--lang-color', '#888');
+          }
         }
         const topics = card.querySelector<HTMLElement>('[data-topics]')!;
         topics.hidden = !data.topics.length;

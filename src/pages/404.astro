@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import '../assets/fonts/wenkai/ranges.css';
 import { profile } from '../i18n/locales';
 import { useTranslations } from '../i18n/utils';
 
@@ -7,7 +8,7 @@ const zh = useTranslations('zh');
 const en = useTranslations('en');
 ---
 
-<Layout lang="zh" title={`404 · ${profile.handle}`} description={`${zh('error.notFound')} · ${en('error.notFound')}`}>
+<Layout noindex lang="zh" title={`404 · ${profile.handle}`} description={`${zh('error.notFound')} · ${en('error.notFound')}`}>
   <main class="container not-found">
     <h1>404 · {zh('error.notFound')}</h1>
     <p lang="en">{en('error.notFound')}</p>

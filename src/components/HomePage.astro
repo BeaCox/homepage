@@ -1,5 +1,5 @@
 ---
-import { getImage, Image } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import SectionRenderer from './SectionRenderer.astro';
 import { getPageSections } from '../config/sections';
@@ -71,7 +71,13 @@ const contactLinks = profile.links.filter((link) => link !== blog);
         </nav>
       </div>
       <div class="preferences">
-        <a href={isEnglish ? '/' : '/en/'} aria-label={t('lang.switchTitle')} class="language-switch">
+        <a
+          href={isEnglish ? '/' : '/en/'}
+          aria-label={t('lang.switchTitle')}
+          lang={isEnglish ? 'zh-CN' : 'en'}
+          hreflang={isEnglish ? 'zh-CN' : 'en'}
+          class="language-switch"
+        >
           {t('lang.switch')}
         </a>
         <button type="button" id="theme-toggle" aria-label={t('theme.dark')} title={t('theme.dark')}
@@ -109,27 +115,37 @@ const contactLinks = profile.links.filter((link) => link !== blog);
         <div class="contact-links">
           {contactLinks.map((link) => {
             const email = link.icon === 'email' ? link.url.replace(/^mailto:/, '') : undefined;
-            return (
+            return email ? (
               <>
-                {email ? (
-                  <span class="email-contact">
-                    <a href={link.url} aria-label={`${t('contact.email')} ${email}`}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={socialIcons.email} />
-                      {email}
-                    </a>
-                    <button type="button" class="copy-email" aria-label={t('contact.copyEmail')} title={t('contact.copyEmail')}
-                      data-email={email} data-copied-label={t('contact.emailCopied')} data-failed-label={t('contact.copyFailed')} hidden>
-                      <svg class="copy-hint" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                      <svg class="copy-confirmation" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
-                    </button>
+                <a class="email-link" href={link.url} data-email={email} aria-label={`${t('contact.email')} ${email}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" set:html={socialIcons.email} />
+                  {link.label}
+                </a>
+                <button
+                  type="button"
+                  class="copy-email"
+                  aria-label={`${link.label} · ${t('contact.copyEmail')}`}
+                  title={`${t('contact.copyEmail')} (${email})`}
+                  data-email={email}
+                  data-copied-label={t('contact.emailCopied')}
+                  data-failed-label={`${t('contact.copyFailed')}: ${email}`}
+                  hidden
+                >
+                  <span class="email-icon" aria-hidden="true">
+                    <svg class="copy-hint" viewBox="0 0 24 24"><Fragment set:html={socialIcons.email} /></svg>
+                    <svg class="copy-confirmation" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>
                   </span>
-                ) : (
-                  <a href={link.url} target={isHttpUrl(link.url) ? '_blank' : undefined} rel={isHttpUrl(link.url) ? 'noopener noreferrer' : undefined}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={socialIcons[link.icon]} />
-                    {link.label}
-                  </a>
-                )}
+                  <span class="email-label">
+                    <span class="email-label-default">{link.label}</span>
+                    <span class="email-label-copied" aria-hidden="true">{t('contact.copied')}</span>
+                  </span>
+                </button>
               </>
+            ) : (
+              <a href={link.url} target={isHttpUrl(link.url) ? '_blank' : undefined} rel={isHttpUrl(link.url) ? 'noopener noreferrer' : undefined}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={socialIcons[link.icon]} />
+                {link.label}
+              </a>
             );
           })}
         </div>
@@ -137,8 +153,16 @@ const contactLinks = profile.links.filter((link) => link !== blog);
       </div>
 
       <figure class="postcard">
-        <Image src={sailing} alt={t('hero.sailingAlt')}
-          widths={[480, 800, 1100]} sizes="(max-width: 740px) min(90vw, 460px), min(42vw, 520px)" loading="eager" fetchpriority="high" />
+        <Picture
+          src={sailing}
+          alt={t('hero.sailingAlt')}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={[480, 800, 1100]}
+          sizes="(max-width: 740px) min(90vw, 460px), min(42vw, 520px)"
+          loading="eager"
+          fetchpriority="high"
+        />
         <figcaption>
           <span>{profile.motto}</span>
           <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="m22 9-4 9-8 5 4-10Z"/><path d="m14 13 4 5M16 1v5m0 20v5M1 16h5m20 0h5"/></svg>
@@ -160,30 +184,33 @@ const contactLinks = profile.links.filter((link) => link !== blog);
 <script>
   const root = document.documentElement;
   const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const button = document.querySelector<HTMLButtonElement>('#theme-toggle')!;
   const themeColor = document.querySelector<HTMLMetaElement>('#theme-color')!;
   const { lightLabel, darkLabel } = button.dataset;
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : scheme.matches);
   function syncTheme() {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : scheme.matches;
+    const dark = isDark();
     const label = dark ? lightLabel! : darkLabel!;
     button.setAttribute('aria-label', label);
     button.title = label;
     themeColor.content = dark ? '#20221f' : '#faf9f5';
-    return dark;
   }
   button.addEventListener('click', () => {
-    root.dataset.theme = syncTheme() ? 'light' : 'dark';
+    root.dataset.theme = isDark() ? 'light' : 'dark';
     syncTheme();
     try { localStorage.setItem('theme', root.dataset.theme); } catch {}
   });
   syncTheme();
   scheme.addEventListener('change', syncTheme);
 
+  const emailLink = document.querySelector<HTMLAnchorElement>('.email-link');
   const copyButton = document.querySelector<HTMLButtonElement>('.copy-email');
-  if (copyButton && navigator.clipboard?.writeText) {
+  if (emailLink && copyButton && navigator.clipboard?.writeText) {
     const status = document.querySelector<HTMLElement>('.email-status')!;
     const { email, copiedLabel, failedLabel } = copyButton.dataset;
     let feedbackTimer: ReturnType<typeof setTimeout>;
+    emailLink.hidden = true;
     copyButton.hidden = false;
     function resetFeedback() {
       copyButton!.removeAttribute('data-copied');
@@ -211,6 +238,8 @@ const contactLinks = profile.links.filter((link) => link !== blog);
   let requestedLink: HTMLAnchorElement | undefined;
   let pendingScroll = false;
   let pendingTimer = 0;
+  let navScrollRaf = 0;
+  let navOffset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
 
   function updateNavEdges() {
     nav.toggleAttribute('data-scroll-start', nav.scrollLeft > 1);
@@ -225,20 +254,21 @@ const contactLinks = profile.links.filter((link) => link !== blog);
       if (link === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
-    if (nav.scrollWidth > nav.clientWidth) {
-      const targetLeft = nav.scrollLeft + active.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - active.offsetWidth) / 2;
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      nav.scrollTo({ left: targetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
-    updateNavEdges();
     lastActive = active;
+    cancelAnimationFrame(navScrollRaf);
+    navScrollRaf = requestAnimationFrame(() => {
+      if (nav.scrollWidth > nav.clientWidth) {
+        const targetLeft = nav.scrollLeft + active.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - active.offsetWidth) / 2;
+        nav.scrollTo({ left: targetLeft, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }
+      updateNavEdges();
+    });
   }
   function clearPending() {
     pendingScroll = false;
     clearTimeout(pendingTimer);
   }
   function markChapter() {
-    const navOffset = parseFloat(getComputedStyle(root).scrollPaddingTop);
     const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
     if (requestedLink) {
       const target = targets[links.indexOf(requestedLink)];
@@ -288,6 +318,7 @@ const contactLinks = profile.links.filter((link) => link !== blog);
     });
   }
   let scrollRaf = 0;
+  let resizeRaf = 0;
   function onScroll() {
     if (scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
@@ -295,19 +326,42 @@ const contactLinks = profile.links.filter((link) => link !== blog);
       markChapter();
     });
   }
+  function onResize() {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      navOffset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      markChapter();
+      updateNavEdges();
+    });
+  }
   window.addEventListener('wheel', clearPending, { passive: true });
   window.addEventListener('touchmove', clearPending, { passive: true });
+  window.addEventListener('keydown', (event) => {
+    if (
+      event.key === 'ArrowUp' ||
+      event.key === 'ArrowDown' ||
+      event.key === 'PageUp' ||
+      event.key === 'PageDown' ||
+      event.key === 'Home' ||
+      event.key === 'End' ||
+      event.key === ' '
+    ) {
+      clearPending();
+    }
+  }, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => {
-    markChapter();
-    updateNavEdges();
-  });
+  window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) markChapter();
-    else syncFragment();
   });
   window.addEventListener('hashchange', syncFragment);
   nav.addEventListener('scroll', updateNavEdges, { passive: true });
-  document.fonts.ready.then(updateNavEdges);
+  syncFragment();
+  updateNavEdges();
+  document.fonts.ready.then(() => {
+    navOffset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    updateNavEdges();
+  });
 </script>
 </Layout>

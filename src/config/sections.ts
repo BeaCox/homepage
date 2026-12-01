@@ -1,6 +1,7 @@
 import { getCollection, render } from 'astro:content';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { Lang } from '../i18n/locales';
+import { getInitialProjectMetadata } from './github-projects';
 
 export type SectionKind = 'about' | 'prose' | 'timeline' | 'cves' | 'projects';
 
@@ -39,6 +40,20 @@ export async function getPageSections(lang: Lang): Promise<PageSection[]> {
   const sections = await Promise.all(entries.map(async (entry) => {
     const { Content, remarkPluginFrontmatter } = await render(entry);
     const { disclosureCount } = remarkPluginFrontmatter;
+    let projects = entry.data.projects;
+    if (entry.data.kind === 'projects' && projects?.length) {
+      const liveMetadata = await getInitialProjectMetadata(projects.map((p) => p.repo));
+      projects = projects.map((project) => {
+        const live = liveMetadata[project.repo];
+        if (!live) return project;
+        return {
+          ...project,
+          stars: project.stars ?? live.stars,
+          language: live.language ?? project.language,
+          topics: live.topics.length ? live.topics.slice(0, 4) : project.topics,
+        };
+      });
+    }
 
     return {
       id: entry.id.replace(/\.md$/, ''),
@@ -49,7 +64,7 @@ export async function getPageSections(lang: Lang): Promise<PageSection[]> {
       Content,
       disclosureCount: typeof disclosureCount === 'number' ? disclosureCount : undefined,
       subsections: entry.data.subsections,
-      projects: entry.data.projects,
+      projects,
     };
   }));
 

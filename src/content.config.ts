@@ -2,7 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const projectItemSchema = z.object({
-  repo: z.string(),
+  repo: z.string().regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/),
   logo: z.string().optional(),
   logoStyle: z.enum(['framed', 'padded']).optional(),
   description: z.string(),

@@ -11,9 +11,10 @@ interface Props {
   description: string;
   lang: Lang;
   profileImage?: string;
+  noindex?: boolean;
 }
 
-const { title, description, lang, profileImage } = Astro.props;
+const { title, description, lang, profileImage, noindex = false } = Astro.props;
 const t = useTranslations(lang);
 const isEnglish = lang === 'en';
 const site = Astro.site ?? new URL(profile.url);
@@ -58,11 +59,11 @@ const structuredDataJson = structuredData && JSON.stringify(structuredData).repl
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={profileImage ? 'index, follow, max-image-preview:large' : 'noindex'} />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <meta name="author" content={profile.handle} />
     <meta name="theme-color" content="#faf9f5" id="theme-color" />
 
-    {profileImage && <>
+    {!noindex && <>
       <link rel="preload" href={spectralRegular} as="font" type="font/woff2" crossorigin="anonymous" />
       <link rel="preload" href={spectralSemibold} as="font" type="font/woff2" crossorigin="anonymous" />
       {!isEnglish && <link rel="preload" href={wenkaiHomepage} as="font" type="font/woff2" crossorigin="anonymous" />}
@@ -97,28 +98,11 @@ const structuredDataJson = structuredData && JSON.stringify(structuredData).repl
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={socialImageUrl} />
       <meta name="twitter:image:alt" content={t('site.socialImageAlt')} />
-      <script type="application/ld+json" set:html={structuredDataJson} />
     </>}
+    {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} />}
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <script is:inline>
-      (function() {
-        var t;
-        try { t = localStorage.getItem('theme'); } catch {}
-        var dark = t === 'dark' || (
-          t !== 'light' &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-        );
-        if (t === 'dark' || t === 'light') {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-        document.getElementById('theme-color').setAttribute(
-          'content',
-          dark ? '#20221f' : '#faf9f5'
-        );
-      })();
-    </script>
   </head>
   <body>
     <slot />
