@@ -5,7 +5,7 @@ order: 30
 kind: timeline
 ---
 
-### 2026.08–<span class="timeline-present">至今</span>
+### 2026.08–2026.12
 
 **Agent 开发实习生** · [上海飞宇极光科技有限公司](https://feysh.cn/cn)
 

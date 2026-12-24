@@ -5,11 +5,11 @@ order: 30
 kind: timeline
 ---
 
-### 2026.08–<span class="timeline-present">Present</span>
+### 2026.08–2026.12
 
 **Agent Development Intern** · [Feysh Technology](https://feysh.cn/en)
 
-Developing reverse-engineering agents for binary semantic recovery and building large-scale datasets for evaluating model and agent reverse-engineering capabilities.
+Developed reverse-engineering agents for binary semantic recovery and built large-scale datasets for evaluating model and agent reverse-engineering capabilities.
 
 ### 2025.06–2025.09
 
