@@ -39,6 +39,10 @@ kind: cves
 
 - [GHSA-h2hj-wr57-c939](https://github.com/rommapp/romm/security/advisories/GHSA-h2hj-wr57-c939)
 
+#### ServerBox
+
+- [GHSA-w36g-wj95-xwwg](https://github.com/lollipopkit/ServerBox/security/advisories/GHSA-w36g-wj95-xwwg)
+
 #### Tabby
 
 - [CVE-2026-72903](https://www.cve.org/CVERecord?id=CVE-2026-72903)
