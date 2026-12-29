@@ -7,6 +7,10 @@ kind: cves
 
 ### 开源软件
 
+#### Linux Kernel
+
+- [CVE-2026-146335](https://www.cve.org/CVERecord?id=CVE-2026-146335)
+
 #### Apache bRPC
 
 - [CVE-2026-61902](https://www.cve.org/CVERecord?id=CVE-2026-61902)
@@ -28,10 +32,6 @@ kind: cves
 
 - [GHSA-3cpx-8f5j-mqm9](https://github.com/CESNET/libyang/security/advisories/GHSA-3cpx-8f5j-mqm9)
 - [GHSA-x4rw-8p9g-8jmp](https://github.com/CESNET/libyang/security/advisories/GHSA-x4rw-8p9g-8jmp)
-
-#### Linux Kernel
-
-- [CVE-2026-146335](https://www.cve.org/CVERecord?id=CVE-2026-146335)
 
 #### pupnp
 
