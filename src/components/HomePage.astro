@@ -93,7 +93,7 @@ const contactLinks = profile.links.filter((link) => link !== blog);
     <section id={aboutSection.id} class="hero">
       <div class="hero-copy">
         <header class="identity">
-          <img class="avatar" src={avatarImage.src} {...avatarImage.attributes} alt={t('hero.avatarAlt')} />
+          <img class="avatar" src={avatarImage.src} {...avatarImage.attributes} fetchpriority="high" alt={t('hero.avatarAlt')} />
           <div>
             <h1>{profile.handle}</h1>
             <p class="role">{t('hero.affiliation')} · {t('hero.role')}</p>
@@ -174,10 +174,16 @@ const contactLinks = profile.links.filter((link) => link !== blog);
   </main>
 
   <footer class="container site-footer">
-    <span>© {yearRange} <a href={profile.url}>{profile.handle}</a></span>
-    <div class="footer-links">
-      <a href="#top">{t('footer.top')} ↑</a>
-      <a href={profile.sourceUrl} target="_blank" rel="noopener noreferrer">{t('footer.source')} ↗</a>
+    <p class="colophon">
+      <span class="colophon-motto">{profile.motto}</span>
+      <span>{t('footer.colophon')}</span>
+    </p>
+    <div class="footer-row">
+      <span>© {yearRange} <a href={profile.url}>{profile.handle}</a></span>
+      <div class="footer-links">
+        <a href="#top">{t('footer.top')} ↑</a>
+        <a href={profile.sourceUrl} target="_blank" rel="noopener noreferrer">{t('footer.source')} ↗</a>
+      </div>
     </div>
   </footer>
 
@@ -186,7 +192,8 @@ const contactLinks = profile.links.filter((link) => link !== blog);
   const scheme = matchMedia('(prefers-color-scheme: dark)');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const button = document.querySelector<HTMLButtonElement>('#theme-toggle')!;
-  const themeColor = document.querySelector<HTMLMetaElement>('#theme-color')!;
+  const themeColorLight = document.querySelector<HTMLMetaElement>('#theme-color-light')!;
+  const themeColorDark = document.querySelector<HTMLMetaElement>('#theme-color-dark')!;
   const { lightLabel, darkLabel } = button.dataset;
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : scheme.matches);
   function syncTheme() {
@@ -194,7 +201,9 @@ const contactLinks = profile.links.filter((link) => link !== blog);
     const label = dark ? lightLabel! : darkLabel!;
     button.setAttribute('aria-label', label);
     button.title = label;
-    themeColor.content = dark ? '#20221f' : '#faf9f5';
+    const color = dark ? '#20221f' : '#faf9f5';
+    themeColorLight.content = color;
+    themeColorDark.content = color;
   }
   button.addEventListener('click', () => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
@@ -229,6 +238,19 @@ const contactLinks = profile.links.filter((link) => link !== blog);
       status.textContent = copied ? copiedLabel! : failedLabel!;
       feedbackTimer = setTimeout(resetFeedback, copied ? 1800 : 7000);
     });
+  }
+
+  const topbar = document.querySelector<HTMLElement>('.topbar');
+  if (topbar) {
+    let compactRaf = 0;
+    const syncCompact = () => {
+      compactRaf = 0;
+      topbar.toggleAttribute('data-compact', window.scrollY > 80);
+    };
+    window.addEventListener('scroll', () => {
+      if (!compactRaf) compactRaf = requestAnimationFrame(syncCompact);
+    }, { passive: true });
+    syncCompact();
   }
 
   const nav = document.querySelector<HTMLElement>('.chapter-nav')!;

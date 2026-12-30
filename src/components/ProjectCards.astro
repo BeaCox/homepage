@@ -24,10 +24,10 @@ const getProjectLogo = (logo?: string) => logo
 ---
 
 <div class="project-grid">
-  {projects.map((p, index) => {
+  {projects.map((p) => {
     const logo = getProjectLogo(p.logo);
     const logoClasses = ['project-logo', p.logoStyle && `project-logo--${p.logoStyle}`];
-    const loading = index < 3 ? 'eager' : 'lazy';
+    const loading = 'lazy';
 
     return (
       <article class="project-card" data-repo={p.repo}>

@@ -61,7 +61,8 @@ const structuredDataJson = structuredData && JSON.stringify(structuredData).repl
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <meta name="author" content={profile.handle} />
-    <meta name="theme-color" content="#faf9f5" id="theme-color" />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" id="theme-color-light" />
+    <meta name="theme-color" content="#20221f" media="(prefers-color-scheme: dark)" id="theme-color-dark" />
 
     {!noindex && <>
       <link rel="preload" href={spectralRegular} as="font" type="font/woff2" crossorigin="anonymous" />
